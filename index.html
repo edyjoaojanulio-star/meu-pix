@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador de Mensagem Personalizada</title>
+    <!-- Carregar Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Carregar Fonte Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.35s ease-out forwards',
+                        'shake': 'shake 0.4s cubic-bezier(.36,.07,.19,.97) both',
+                        'slide-in-right': 'slideInRight 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                        'slide-in-left': 'slideInLeft 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                        'slide-out-left': 'slideOutLeft 0.25s cubic-bezier(0.4, 0, 1, 1) forwards',
+                        'slide-out-right': 'slideOutRight 0.25s cubic-bezier(0.4, 0, 1, 1) forwards',
+                        'modal-in': 'modalIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                        'pop': 'pop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(8px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        slideInRight: {
+                            '0%': { opacity: '0', transform: 'translateX(28px) scale(0.98)' },
+                            '100%': { opacity: '1', transform: 'translateX(0) scale(1)' },
+                        },
+                        slideInLeft: {
+                            '0%': { opacity: '0', transform: 'translateX(-28px) scale(0.98)' },
+                            '100%': { opacity: '1', transform: 'translateX(0) scale(1)' },
+                        },
+                        slideOutLeft: {
+                            '0%': { opacity: '1', transform: 'translateX(0) scale(1)' },
+                            '100%': { opacity: '0', transform: 'translateX(-24px) scale(0.98)' },
+                        },
+                        slideOutRight: {
+                            '0%': { opacity: '1', transform: 'translateX(0) scale(1)' },
+                            '100%': { opacity: '0', transform: 'translateX(24px) scale(0.98)' },
+                        },
+                        modalIn: {
+                            '0%': { opacity: '0', transform: 'translateY(16px) scale(0.96)' },
+                            '100%': { opacity: '1', transform: 'translateY(0) scale(1)' },
+                        },
+                        pop: {
+                            '0%': { transform: 'scale(1)' },
+                            '50%': { transform: 'scale(0.95)' },
+                            '100%': { transform: 'scale(1)' },
+                        },
+                        shake: {
+                            '10%, 90%': { transform: 'translate3d(-1px, 0, 0)' },
+                            '20%, 80%': { transform: 'translate3d(2px, 0, 0)' },
+                            '30%, 50%, 70%': { transform: 'translate3d(-3px, 0, 0)' },
+                            '40%, 60%': { transform: 'translate3d(3px, 0, 0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Efeito ripple (onda) suave ao clicar nos botões */
+        .btn-interactive {
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+        }
+        .btn-interactive:active {
+            transform: scale(0.97);
+        }
+        .ripple-wave {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.35);
+            transform: scale(0);
+            animation: rippleExpand 0.55s ease-out forwards;
+            pointer-events: none;
+        }
+        .ripple-wave-dark {
+            background: rgba(79, 70, 229, 0.15);
+        }
+        @keyframes rippleExpand {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-100 via-indigo-50/40 to-slate-100 text-slate-800 min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 antialiased selection:bg-indigo-100 selection:text-indigo-700 relative overflow-x-hidden">
+
+    <!-- Elementos decorativos de fundo para profundidade profissional -->
+    <div class="pointer-events-none fixed inset-0 overflow-hidden -z-10">
+        <div class="absolute -top-32 -left-32 w-96 h-96 rounded-full bg-indigo-200/30 blur-3xl"></div>
+        <div class="absolute -bottom-32 -right-32 w-96 h-96 rounded-full bg-emerald-200/25 blur-3xl"></div>
+    </div>
+
+    <!-- Botão Discreto de Definições / Personalizar -->
+    <button
+        id="open-settings-btn"
+        type="button"
+        title="Personalizar"
+        class="btn-interactive fixed top-4 right-4 sm:top-6 sm:right-6 z-40 flex items-center gap-2 px-3.5 py-2 bg-white/85 hover:bg-white text-slate-600 hover:text-indigo-600 border border-slate-200/80 rounded-full shadow-sm hover:shadow-md text-xs font-semibold cursor-pointer backdrop-blur-md"
+    >
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+        <span class="hidden sm:inline">Personalizar</span>
+    </button>
+
+    <!-- Contentor Principal -->
+    <main class="w-full max-w-md bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl shadow-slate-300/50 border border-white overflow-hidden transition-all duration-300">
+        
+        <!-- Barra de Progresso / Etapas -->
+        <div class="bg-slate-50/80 border-b border-slate-100 px-6 py-4">
+            <div class="flex items-center justify-between mb-2.5">
+                <div class="flex items-center space-x-2">
+                    <span id="step-dot-1" class="w-2.5 h-2.5 rounded-full bg-indigo-600 ring-4 ring-indigo-100 transition-all duration-300"></span>
+                    <span id="step-dot-2" class="w-2.5 h-2.5 rounded-full bg-slate-300 transition-all duration-300"></span>
+                </div>
+                <span id="step-label" class="text-xs font-semibold uppercase tracking-wider text-slate-500 transition-all duration-300">
+                    Passo 1 de 2
+                </span>
+            </div>
+            <!-- Linha de progresso fluida -->
+            <div class="w-full h-1 bg-slate-200/80 rounded-full overflow-hidden">
+                <div id="progress-bar" class="h-full w-1/2 bg-gradient-to-r from-indigo-600 to-indigo-500 rounded-full transition-all duration-500 ease-out"></div>
+            </div>
+        </div>
+
+        <div class="p-6 sm:p-8 overflow-hidden">
+            
+            <!-- VISTA 1: Formulário de CPF -->
+            <section id="view-form" class="animate-fade-in">
+                <div class="mb-6 text-center">
+                    <div class="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2" />
+                        </svg>
+                    </div>
+                    <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Qual é o teu CPF?</h1>
+                    <p class="text-sm text-slate-500 mt-2 leading-relaxed">
+                        Introduz o teu CPF completo para gerarmos a tua mensagem personalizada.
+                    </p>
+                </div>
+
+                <form id="cpf-form" novalidate class="space-y-5">
+                    <div>
+                        <label for="full-cpf" class="block text-sm font-medium text-slate-700 mb-1.5">
+                            CPF completo
+                        </label>
+                        <input 
+                            type="text" 
+                            id="full-cpf" 
+                            name="fullCpf"
+                            inputmode="numeric"
+                            maxlength="14"
+                            placeholder="000.000.000-00"
+                            class="w-full px-4 py-3.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all text-base tracking-wide"
+                        >
+                        <!-- Mensagem de erro de validação -->
+                        <p id="error-message" class="hidden text-xs font-medium text-rose-600 mt-2 flex items-center gap-1.5">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+                            </svg>
+                            <span id="error-text">Por favor, introduz um CPF completo com 11 dígitos.</span>
+                        </p>
+                    </div>
+
+                    <button 
+                        type="submit" 
+                        class="btn-interactive w-full py-3.5 px-4 bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-700 hover:to-indigo-600 text-white font-semibold rounded-xl shadow-lg shadow-indigo-600/25 flex items-center justify-center gap-2 text-base cursor-pointer group"
+                    >
+                        <span>Continuar</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 transition-transform duration-200 group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                        </svg>
+                    </button>
+                </form>
+            </section>
+
+            <!-- VISTA 2: Aba da Mensagem -->
+            <section id="view-message" class="hidden">
+                <div class="mb-6 text-center">
+                    <div class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+                        </svg>
+                    </div>
+                    <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Tudo pronto!</h2>
+                    <p class="text-sm text-slate-500 mt-2">
+                        Clica no botão abaixo para copiar a chave Pix.
+                    </p>
+                </div>
+
+                <!-- Cartão da Mensagem -->
+                <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 mb-4">
+                    <span class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+                        Mensagem
+                    </span>
+                    <p id="generated-message" class="text-slate-700 text-sm sm:text-base font-medium leading-relaxed break-words whitespace-pre-line">
+                        <!-- Texto preenchido via JavaScript -->
+                    </p>
+                </div>
+
+                <!-- Cartão da Chave Pix em Destaque -->
+                <div class="bg-indigo-50/70 border border-indigo-200/80 rounded-2xl p-5 mb-6 text-center">
+                    <span class="block text-xs font-semibold uppercase tracking-wider text-indigo-500 mb-1.5">
+                        Chave Pix
+                    </span>
+                    <p id="display-pix-key" class="text-slate-900 text-xl sm:text-2xl font-bold tracking-wide font-mono break-all">
+                        119.207.432-78
+                    </p>
+                </div>
+
+                <!-- Ações -->
+                <div class="space-y-3">
+                    <button 
+                        id="copy-btn" 
+                        type="button"
+                        class="btn-interactive w-full py-3.5 px-4 bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-700 hover:to-indigo-600 text-white font-semibold rounded-xl shadow-lg shadow-indigo-600/25 flex items-center justify-center gap-2 text-base cursor-pointer"
+                    >
+                        <svg id="copy-icon" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                        </svg>
+                        <svg id="check-icon" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                        </svg>
+                        <span id="copy-btn-text">Copiar chave Pix</span>
+                    </button>
+
+                    <button 
+                        id="back-btn" 
+                        type="button"
+                        class="btn-interactive w-full py-3 px-4 bg-transparent hover:bg-slate-100 text-slate-600 font-medium rounded-xl flex items-center justify-center gap-1.5 text-sm cursor-pointer group"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 transition-transform duration-200 group-hover:-translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                        </svg>
+                        <span>Voltar / Alterar CPF</span>
+                    </button>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Modal de Personalização da Mensagem -->
+    <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
+        <div class="w-full max-w-lg bg-white rounded-3xl shadow-2xl border border-slate-100 overflow-hidden animate-modal-in">
+            <!-- Cabeçalho do Modal -->
+            <div class="px-6 py-4 bg-slate-50/80 border-b border-slate-100 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                        </svg>
+                    </div>
+                    <h3 class="text-base font-bold text-slate-900">Personalizar</h3>
+                </div>
+                <button
+                    id="close-settings-btn"
+                    type="button"
+                    aria-label="Fechar"
+                    class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 transition-colors cursor-pointer"
+                >
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Corpo do Modal -->
+            <div class="p-6 space-y-4">
+                <div>
+                    <label for="pix-key-input" class="block text-sm font-medium text-slate-700 mb-1.5">
+                        Chave Pix a copiar
+                    </label>
+                    <input
+                        type="text"
+                        id="pix-key-input"
+                        placeholder="Ex.: 119.207.432-78"
+                        class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all text-sm font-mono"
+                    >
+                    <p id="pix-key-error" class="hidden text-xs font-medium text-rose-600 mt-1.5">
+                        A chave Pix não pode estar vazia.
+                    </p>
+                </div>
+
+                <div class="bg-indigo-50/70 border border-indigo-100 rounded-2xl p-3.5 text-xs text-indigo-800 leading-relaxed">
+                    Usa a variável <code class="px-1.5 py-0.5 bg-white rounded-md font-mono font-semibold text-indigo-600 border border-indigo-200/70">{{CPF}}</code> onde quiseres que o CPF da pessoa apareça automaticamente.
+                </div>
+
+                <div>
+                    <label for="template-textarea" class="block text-sm font-medium text-slate-700 mb-1.5">
+                        Modelo da mensagem
+                    </label>
+                    <textarea
+                        id="template-textarea"
+                        rows="3"
+                        placeholder="Escreve aqui a mensagem exibida..."
+                        class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all text-sm leading-relaxed resize-y"
+                    ></textarea>
+                    <p id="template-error" class="hidden text-xs font-medium text-rose-600 mt-1.5">
+                        A mensagem não pode estar vazia.
+                    </p>
+                </div>
+
+                <!-- Botões de Ação do Modal -->
+                <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2.5 pt-2">
+                    <button
+                        id="reset-template-btn"
+                        type="button"
+                        class="btn-interactive px-4 py-2.5 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-xl cursor-pointer"
+                    >
+                        Repor padrão
+                    </button>
+                    <div class="flex items-center gap-2">
+                        <button
+                            id="cancel-settings-btn"
+                            type="button"
+                            class="btn-interactive flex-1 sm:flex-none px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer"
+                        >
+                            Cancelar
+                        </button>
+                        <button
+                            id="save-template-btn"
+                            type="button"
+                            class="btn-interactive flex-1 sm:flex-none px-5 py-2.5 bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-700 hover:to-indigo-600 text-white text-sm font-semibold rounded-xl shadow-md shadow-indigo-600/20 cursor-pointer"
+                        >
+                            Guardar alterações
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notificação Flutuante (Toast) -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 opacity-0 pointer-events-none transition-all duration-300 translate-y-2 z-50">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-emerald-400" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+        </svg>
+        <span id="toast-text">Chave Pix copiada!</span>
+    </div>
+
+    <script>
+        // Constantes de configuração
+        const STORAGE_KEY_TEMPLATE = 'cpf_message_template';
+        const STORAGE_KEY_PIX = 'cpf_pix_key';
+        const DEFAULT_TEMPLATE = 'Olá, o meu CPF completo é {{CPF}}.';
+        const DEFAULT_PIX_KEY = '119.207.432-78';
+
+        // Referências aos elementos do DOM
+        const form = document.getElementById('cpf-form');
+        const cpfInput = document.getElementById('full-cpf');
+        const errorMessage = document.getElementById('error-message');
+        const errorText = document.getElementById('error-text');
+        const viewForm = document.getElementById('view-form');
+        const viewMessage = document.getElementById('view-message');
+        const generatedMessageEl = document.getElementById('generated-message');
+        const displayPixKeyEl = document.getElementById('display-pix-key');
+        const copyBtn = document.getElementById('copy-btn');
+        const copyBtnText = document.getElementById('copy-btn-text');
+        const copyIcon = document.getElementById('copy-icon');
+        const checkIcon = document.getElementById('check-icon');
+        const backBtn = document.getElementById('back-btn');
+        const stepDot1 = document.getElementById('step-dot-1');
+        const stepDot2 = document.getElementById('step-dot-2');
+        const stepLabel = document.getElementById('step-label');
+        const progressBar = document.getElementById('progress-bar');
+        const toast = document.getElementById('toast');
+        const toastText = document.getElementById('toast-text');
+
+        // Referências do Modal de Personalização
+        const openSettingsBtn = document.getElementById('open-settings-btn');
+        const closeSettingsBtn = document.getElementById('close-settings-btn');
+        const cancelSettingsBtn = document.getElementById('cancel-settings-btn');
+        const settingsModal = document.getElementById('settings-modal');
+        const pixKeyInput = document.getElementById('pix-key-input');
+        const pixKeyError = document.getElementById('pix-key-error');
+        const templateTextarea = document.getElementById('template-textarea');
+        const templateError = document.getElementById('template-error');
+        const saveTemplateBtn = document.getElementById('save-template-btn');
+        const resetTemplateBtn = document.getElementById('reset-template-btn');
+
+        let currentCpf = '';
+        let currentMessage = '';
+        let messageTemplate = loadStorageItem(STORAGE_KEY_TEMPLATE, DEFAULT_TEMPLATE);
+
+        // Permite definir a chave Pix diretamente pelo link (ex.: ?pix=NOVA_CHAVE)
+        const urlParams = new URLSearchParams(window.location.search);
+        const pixFromUrl = urlParams.get('pix');
+        let currentPixKey = (pixFromUrl && pixFromUrl.trim())
+            ? pixFromUrl.trim()
+            : loadStorageItem(STORAGE_KEY_PIX, DEFAULT_PIX_KEY);
+
+        let copyTimeout = null;
+        let toastTimeout = null;
+        let isTransitioning = false;
+
+        /**
+         * Adiciona efeito ripple (onda) em todos os botões com a classe .btn-interactive
+         */
+        document.querySelectorAll('.btn-interactive').forEach((btn) => {
+            btn.addEventListener('click', function (e) {
+                const rect = this.getBoundingClientRect();
+                const size = Math.max(rect.width, rect.height);
+                const x = e.clientX ? e.clientX - rect.left - size / 2 : rect.width / 2 - size / 2;
+                const y = e.clientY ? e.clientY - rect.top - size / 2 : rect.height / 2 - size / 2;
+
+                const ripple = document.createElement('span');
+                const isLightBtn = this.classList.contains('bg-transparent') || this.classList.contains('bg-white/85') || this.id === 'reset-template-btn' || this.id === 'cancel-settings-btn';
+                ripple.className = isLightBtn ? 'ripple-wave ripple-wave-dark' : 'ripple-wave';
+                ripple.style.width = `${size}px`;
+                ripple.style.height = `${size}px`;
+                ripple.style.left = `${x}px`;
+                ripple.style.top = `${y}px`;
+
+                this.appendChild(ripple);
+                ripple.addEventListener('animationend', () => ripple.remove());
+            });
+        });
+
+        /**
+         * Faz a transição animada suave entre duas vistas (abas)
+         */
+        function switchView(fromEl, toEl, direction) {
+            if (isTransitioning) return;
+            isTransitioning = true;
+
+            const outClass = direction === 'forward' ? 'animate-slide-out-left' : 'animate-slide-out-right';
+            const inClass = direction === 'forward' ? 'animate-slide-in-right' : 'animate-slide-in-left';
+
+            fromEl.classList.remove('animate-fade-in', 'animate-slide-in-right', 'animate-slide-in-left', 'animate-slide-out-left', 'animate-slide-out-right');
+            fromEl.classList.add(outClass);
+
+            setTimeout(() => {
+                fromEl.classList.add('hidden');
+                fromEl.classList.remove(outClass);
+
+                toEl.classList.remove('hidden', 'animate-fade-in', 'animate-slide-out-left', 'animate-slide-out-right', 'animate-slide-in-right', 'animate-slide-in-left');
+                void toEl.offsetWidth; // força reflow para reiniciar animação
+                toEl.classList.add(inClass);
+
+                setTimeout(() => {
+                    isTransitioning = false;
+                }, 400);
+            }, 230);
+        }
+
+        /**
+         * Carrega um valor do localStorage ou devolve o padrão
+         */
+        function loadStorageItem(key, fallback) {
+            try {
+                const saved = localStorage.getItem(key);
+                return saved && saved.trim() ? saved : fallback;
+            } catch (err) {
+                return fallback;
+            }
+        }
+
+        /**
+         * Guarda um valor no localStorage
+         */
+        function saveStorageItem(key, value) {
+            try {
+                localStorage.setItem(key, value);
+            } catch (err) {
+                console.error('Não foi possível guardar no localStorage.');
+            }
+        }
+
+        /**
+         * Constrói a mensagem final substituindo {{CPF}} pelo CPF formatado
+         */
+        function buildMessage(cpf) {
+            return messageTemplate.replace(/\{\{\s*CPF\s*\}\}/gi, cpf);
+        }
+
+        /**
+         * Atualiza a mensagem e a chave Pix exibidas na segunda vista
+         */
+        function updateMessageDisplay() {
+            displayPixKeyEl.textContent = currentPixKey;
+            if (!currentCpf) return;
+            currentMessage = buildMessage(currentCpf);
+            generatedMessageEl.textContent = currentMessage;
+        }
+
+        /**
+         * Abre o modal de personalização
+         */
+        function openSettingsModal() {
+            pixKeyInput.value = currentPixKey;
+            templateTextarea.value = messageTemplate;
+            pixKeyError.classList.add('hidden');
+            templateError.classList.add('hidden');
+            settingsModal.classList.remove('hidden');
+            settingsModal.classList.add('flex');
+            pixKeyInput.focus();
+        }
+
+        /**
+         * Fecha o modal de personalização
+         */
+        function closeSettingsModal() {
+            settingsModal.classList.add('hidden');
+            settingsModal.classList.remove('flex');
+        }
+
+        /**
+         * Mostra a notificação flutuante (Toast)
+         */
+        function showToast(message) {
+            clearTimeout(toastTimeout);
+            toastText.textContent = message;
+            toast.classList.remove('opacity-0', 'translate-y-2');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-2');
+            }, 2500);
+        }
+
+        // Eventos do Modal de Personalização
+        openSettingsBtn.addEventListener('click', openSettingsModal);
+        closeSettingsBtn.addEventListener('click', closeSettingsModal);
+        cancelSettingsBtn.addEventListener('click', closeSettingsModal);
+
+        settingsModal.addEventListener('click', (e) => {
+            if (e.target === settingsModal) {
+                closeSettingsModal();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !settingsModal.classList.contains('hidden')) {
+                closeSettingsModal();
+            }
+        });
+
+        pixKeyInput.addEventListener('input', () => {
+            if (!pixKeyError.classList.contains('hidden')) {
+                pixKeyError.classList.add('hidden');
+            }
+        });
+
+        templateTextarea.addEventListener('input', () => {
+            if (!templateError.classList.contains('hidden')) {
+                templateError.classList.add('hidden');
+            }
+        });
+
+        saveTemplateBtn.addEventListener('click', () => {
+            const newPixKey = pixKeyInput.value.trim();
+            const newTemplate = templateTextarea.value.trim();
+            let hasError = false;
+
+            if (!newPixKey) {
+                pixKeyError.classList.remove('hidden');
+                pixKeyInput.focus();
+                hasError = true;
+            }
+
+            if (!newTemplate) {
+                templateError.classList.remove('hidden');
+                if (!hasError) templateTextarea.focus();
+                hasError = true;
+            }
+
+            if (hasError) return;
+
+            currentPixKey = newPixKey;
+            messageTemplate = newTemplate;
+            saveStorageItem(STORAGE_KEY_PIX, currentPixKey);
+            saveStorageItem(STORAGE_KEY_TEMPLATE, messageTemplate);
+
+            updateMessageDisplay();
+            if (!viewMessage.classList.contains('hidden')) {
+                resetCopyButton();
+            }
+
+            closeSettingsModal();
+            showToast('Alterações guardadas!');
+        });
+
+        resetTemplateBtn.addEventListener('click', () => {
+            currentPixKey = DEFAULT_PIX_KEY;
+            messageTemplate = DEFAULT_TEMPLATE;
+            pixKeyInput.value = DEFAULT_PIX_KEY;
+            templateTextarea.value = DEFAULT_TEMPLATE;
+            pixKeyError.classList.add('hidden');
+            templateError.classList.add('hidden');
+            try {
+                localStorage.removeItem(STORAGE_KEY_PIX);
+                localStorage.removeItem(STORAGE_KEY_TEMPLATE);
+            } catch (err) {
+                console.error('Não foi possível limpar o localStorage.');
+            }
+
+            updateMessageDisplay();
+            if (!viewMessage.classList.contains('hidden')) {
+                resetCopyButton();
+            }
+
+            showToast('Valores padrão repostos!');
+        });
+
+        /**
+         * Aplica máscara automática de CPF (000.000.000-00) e remove o erro
+         */
+        cpfInput.addEventListener('input', (e) => {
+            let digits = e.target.value.replace(/\D/g, '').slice(0, 11);
+
+            if (digits.length > 9) {
+                e.target.value = digits.replace(/(\d{3})(\d{3})(\d{3})(\d{1,2})/, '$1.$2.$3-$4');
+            } else if (digits.length > 6) {
+                e.target.value = digits.replace(/(\d{3})(\d{3})(\d{1,3})/, '$1.$2.$3');
+            } else if (digits.length > 3) {
+                e.target.value = digits.replace(/(\d{3})(\d{1,3})/, '$1.$2');
+            } else {
+                e.target.value = digits;
+            }
+
+            if (!errorMessage.classList.contains('hidden')) {
+                errorMessage.classList.add('hidden');
+                cpfInput.classList.remove('border-rose-400', 'focus:border-rose-500', 'focus:ring-rose-500/20');
+                cpfInput.classList.add('border-slate-200', 'focus:border-indigo-500', 'focus:ring-indigo-500/20');
+            }
+        });
+
+        /**
+         * Valida um CPF utilizando o algoritmo oficial dos dígitos verificadores
+         */
+        function isValidCpf(cpf) {
+            const digits = cpf.replace(/\D/g, '');
+            if (digits.length !== 11) return false;
+
+            // Rejeita sequências com todos os dígitos iguais (ex.: 111.111.111-11)
+            if (/^(\d)\1{10}$/.test(digits)) return false;
+
+            // Validação do 1.º dígito verificador
+            let sum = 0;
+            for (let i = 0; i < 9; i++) {
+                sum += parseInt(digits.charAt(i), 10) * (10 - i);
+            }
+            let remainder = (sum * 10) % 11;
+            if (remainder === 10 || remainder === 11) remainder = 0;
+            if (remainder !== parseInt(digits.charAt(9), 10)) return false;
+
+            // Validação do 2.º dígito verificador
+            sum = 0;
+            for (let i = 0; i < 10; i++) {
+                sum += parseInt(digits.charAt(i), 10) * (11 - i);
+            }
+            remainder = (sum * 10) % 11;
+            if (remainder === 10 || remainder === 11) remainder = 0;
+            if (remainder !== parseInt(digits.charAt(10), 10)) return false;
+
+            return true;
+        }
+
+        /**
+         * Trata a submissão do formulário (Passo 1 -> Passo 2)
+         */
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const rawDigits = cpfInput.value.replace(/\D/g, '');
+
+            // Validação: garantir que tem 11 dígitos e é matematicamente válido
+            if (rawDigits.length !== 11 || !isValidCpf(rawDigits)) {
+                errorText.textContent = rawDigits.length !== 11
+                    ? 'Por favor, introduz um CPF completo com 11 dígitos.'
+                    : 'O CPF introduzido é inválido. Verifica os números.';
+                errorMessage.classList.remove('hidden');
+                cpfInput.classList.remove('border-slate-200', 'focus:border-indigo-500', 'focus:ring-indigo-500/20');
+                cpfInput.classList.add('border-rose-400', 'focus:border-rose-500', 'focus:ring-rose-500/20');
+                
+                // Efeito visual subtil de abanar
+                cpfInput.classList.remove('animate-shake');
+                void cpfInput.offsetWidth; // força reflow
+                cpfInput.classList.add('animate-shake');
+                cpfInput.focus();
+                return;
+            }
+
+            // Formatar o CPF final e gerar a mensagem
+            currentCpf = rawDigits.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
+            updateMessageDisplay();
+
+            // Mudar para a vista da mensagem com animação deslizante
+            switchView(viewForm, viewMessage, 'forward');
+            
+            // Atualizar indicador de passos e barra de progresso
+            stepDot1.classList.replace('bg-indigo-600', 'bg-emerald-500');
+            stepDot1.classList.remove('ring-4', 'ring-indigo-100');
+            stepDot2.classList.replace('bg-slate-300', 'bg-indigo-600');
+            stepDot2.classList.add('ring-4', 'ring-indigo-100');
+            stepLabel.textContent = 'Passo 2 de 2';
+            progressBar.style.width = '100%';
+            progressBar.classList.replace('from-indigo-600', 'from-emerald-500');
+            progressBar.classList.replace('to-indigo-500', 'to-indigo-500');
+        });
+
+        /**
+         * Volta para a primeira vista para editar o CPF (Passo 2 -> Passo 1)
+         */
+        backBtn.addEventListener('click', () => {
+            switchView(viewMessage, viewForm, 'backward');
+
+            // Repor indicador de passos e barra de progresso
+            stepDot1.classList.replace('bg-emerald-500', 'bg-indigo-600');
+            stepDot1.classList.add('ring-4', 'ring-indigo-100');
+            stepDot2.classList.replace('bg-indigo-600', 'bg-slate-300');
+            stepDot2.classList.remove('ring-4', 'ring-indigo-100');
+            stepLabel.textContent = 'Passo 1 de 2';
+            progressBar.style.width = '50%';
+            progressBar.classList.replace('from-emerald-500', 'from-indigo-600');
+
+            // Repor estado do botão de copiar
+            resetCopyButton();
+            setTimeout(() => cpfInput.focus(), 300);
+        });
+
+        /**
+         * Copia apenas a chave Pix para a área de transferência
+         */
+        copyBtn.addEventListener('click', () => {
+            if (!currentPixKey) return;
+
+            // Usar execCommand como método seguro compatível com iframes e navegadores antigos
+            const tempTextArea = document.createElement('textarea');
+            tempTextArea.value = currentPixKey;
+            tempTextArea.setAttribute('readonly', '');
+            tempTextArea.style.position = 'absolute';
+            tempTextArea.style.left = '-9999px';
+            document.body.appendChild(tempTextArea);
+            tempTextArea.select();
+
+            try {
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    showCopySuccess();
+                } else {
+                    fallbackCopy();
+                }
+            } catch (err) {
+                fallbackCopy();
+            } finally {
+                document.body.removeChild(tempTextArea);
+            }
+        });
+
+        /**
+         * Fallback com API moderna caso esteja disponível
+         */
+        function fallbackCopy() {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(currentPixKey)
+                    .then(() => showCopySuccess())
+                    .catch(() => console.error('Não foi possível copiar a chave Pix.'));
+            }
+        }
+
+        /**
+         * Feedback visual após copiar com sucesso
+         */
+        function showCopySuccess() {
+            clearTimeout(copyTimeout);
+
+            // Atualizar botão com animação pop
+            copyBtn.classList.remove('from-indigo-600', 'to-indigo-500', 'hover:from-indigo-700', 'hover:to-indigo-600', 'shadow-indigo-600/25');
+            copyBtn.classList.add('from-emerald-600', 'to-emerald-500', 'hover:from-emerald-700', 'hover:to-emerald-600', 'shadow-emerald-600/25');
+            copyBtn.classList.remove('animate-pop');
+            void copyBtn.offsetWidth;
+            copyBtn.classList.add('animate-pop');
+            copyIcon.classList.add('hidden');
+            checkIcon.classList.remove('hidden');
+            copyBtnText.textContent = 'Chave Pix copiada!';
+
+            // Mostrar toast
+            showToast('Chave Pix copiada!');
+
+            // Repor após 2.5 segundos
+            copyTimeout = setTimeout(resetCopyButton, 2500);
+        }
+
+        function resetCopyButton() {
+            copyBtn.classList.remove('from-emerald-600', 'to-emerald-500', 'hover:from-emerald-700', 'hover:to-emerald-600', 'shadow-emerald-600/25', 'animate-pop');
+            copyBtn.classList.add('from-indigo-600', 'to-indigo-500', 'hover:from-indigo-700', 'hover:to-indigo-600', 'shadow-indigo-600/25');
+            copyIcon.classList.remove('hidden');
+            checkIcon.classList.add('hidden');
+            copyBtnText.textContent = 'Copiar chave Pix';
+        }
+    </script>
+</body>
+</html>
